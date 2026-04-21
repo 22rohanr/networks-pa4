@@ -1,0 +1,17 @@
+Primary:
+31000 -> c2 ordering NodePort 30757
+31051 -> c2 inventory gRPC NodePort 30150
+31555 -> c2 inventory ZMQ NodePort 31273
+
+Backup:
+32000 -> c3 ordering NodePort 30495
+32051 -> c3 inventory gRPC NodePort 31428
+32555 -> c3 inventory ZMQ NodePort 30903
+
+Example socat commands:
+nohup socat TCP-LISTEN:31000,reuseaddr,fork TCP:172.16.2.136:30757 >/tmp/socat-31000.log 2>&1 &
+nohup socat TCP-LISTEN:31051,reuseaddr,fork TCP:172.16.2.136:30150 >/tmp/socat-31051.log 2>&1 &
+nohup socat TCP-LISTEN:31555,reuseaddr,fork TCP:172.16.2.136:31273 >/tmp/socat-31555.log 2>&1 &
+nohup socat TCP-LISTEN:32000,reuseaddr,fork TCP:172.16.3.137:30495 >/tmp/socat-32000.log 2>&1 &
+nohup socat TCP-LISTEN:32051,reuseaddr,fork TCP:172.16.3.137:31428 >/tmp/socat-32051.log 2>&1 &
+nohup socat TCP-LISTEN:32555,reuseaddr,fork TCP:172.16.3.137:30903 >/tmp/socat-32555.log 2>&1 &

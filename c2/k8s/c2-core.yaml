@@ -1,0 +1,140 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pricing
+  namespace: team3
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: pricing } }
+  template:
+    metadata: { labels: { app: pricing } }
+    spec:
+      containers:
+      - name: pricing
+        image: 192.168.1.88:5000/team3/pricing:latest
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        ports:
+        - containerPort: 50052
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pricing
+  namespace: team3
+spec:
+  type: ClusterIP
+  selector: { app: pricing }
+  ports:
+  - name: grpc
+    port: 50052
+    targetPort: 50052
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+  namespace: team3
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: inventory } }
+  template:
+    metadata: { labels: { app: inventory } }
+    spec:
+      containers:
+      - name: inventory
+        image: 192.168.1.88:5000/team3/inventory:latest
+        env:
+        - name: PRICING_GRPC_ADDR
+          value: "pricing:50052"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        ports:
+        - { containerPort: 50051 }  # grpc
+        - { containerPort: 5555 }   # zmq robots
+        - { containerPort: 5556 }   # zmq analytics
+---
+# External (cross-cluster) access for robots + ordering (NodePort)
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-external
+  namespace: team3
+spec:
+  type: NodePort
+  selector: { app: inventory }
+  ports:
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+  - name: zmq-robots
+    port: 5555
+    targetPort: 5555
+---
+# Internal-only access for analytics (ClusterIP)
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-internal
+  namespace: team3
+spec:
+  type: ClusterIP
+  selector: { app: inventory }
+  ports:
+  - name: zmq-analytics
+    port: 5556
+    targetPort: 5556
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics
+  namespace: team3
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: analytics } }
+  template:
+    metadata: { labels: { app: analytics } }
+    spec:
+      containers:
+      - name: analytics
+        image: 192.168.1.88:5000/team3/analytics:latest
+        env:
+        - name: INVENTORY_ANALYTICS_ZMQ_ADDR
+          value: "tcp://inventory-internal:5556"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ordering
+  namespace: team3
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: ordering } }
+  template:
+    metadata: { labels: { app: ordering } }
+    spec:
+      containers:
+      - name: ordering
+        image: 192.168.1.88:5000/team3/ordering:v2
+        env:
+        - name: INVENTORY_GRPC_ADDR
+          value: "inventory-external:50051"
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        ports:
+        - containerPort: 5000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ordering
+  namespace: team3
+spec:
+  type: NodePort
+  selector: { app: ordering }
+  ports:
+  - name: http
+    port: 5000
+    targetPort: 5001

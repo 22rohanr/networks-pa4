@@ -1,0 +1,7 @@
+Example commands used for WAN1 degradation:
+docker exec clab-pa3wan-r1 tc qdisc add dev eth2 root netem delay 100ms loss 10%
+docker exec clab-pa3wan-r2 tc qdisc add dev eth1 root netem delay 100ms loss 10%
+
+Verification:
+docker exec clab-pa3wan-r1 tc qdisc show dev eth2
+docker exec clab-pa3wan-r2 tc qdisc show dev eth1

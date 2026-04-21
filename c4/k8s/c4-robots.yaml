@@ -1,0 +1,159 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: robot-1
+  namespace: team3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: robot-1
+  template:
+    metadata:
+      labels:
+        app: robot-1
+    spec:
+      containers:
+      - name: robot
+        image: 192.168.1.88:5000/team3/robots:latest
+        imagePullPolicy: Always
+        workingDir: /app
+        command: ["python", "-u", "robots/robot.py"]
+        args: ["robot-1", "1"]
+        env:
+        - name: PYTHONPATH
+          value: "/app"
+        - name: INVENTORY_GRPC_ADDR
+          # value: "172.16.2.196:30150"
+          value: "inventory-grpc-wan-primary.team3.svc.cluster.local:50051"
+        - name: INVENTORY_ZMQ_ADDR
+          # value: "tcp://172.16.2.196:31273"
+          value: "tcp://inventory-zmq-wan-primary.team3.svc.cluster.local:5555"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: robot-2
+  namespace: team3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: robot-2
+  template:
+    metadata:
+      labels:
+        app: robot-2
+    spec:
+      containers:
+      - name: robot
+        image: 192.168.1.88:5000/team3/robots:latest
+        imagePullPolicy: Always
+        workingDir: /app
+        command: ["python", "-u", "robots/robot.py"]
+        args: ["robot-2", "2"]
+        env:
+        - name: PYTHONPATH
+          value: "/app"
+        - name: INVENTORY_GRPC_ADDR
+          # value: "172.16.2.196:30150"
+          value: "inventory-grpc-wan-primary.team3.svc.cluster.local:50051"
+        - name: INVENTORY_ZMQ_ADDR
+          # value: "tcp://172.16.2.196:31273"
+          value: "tcp://inventory-zmq-wan-primary.team3.svc.cluster.local:5555"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: robot-3
+  namespace: team3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: robot-3
+  template:
+    metadata:
+      labels:
+        app: robot-3
+    spec:
+      containers:
+      - name: robot
+        image: 192.168.1.88:5000/team3/robots:latest
+        imagePullPolicy: Always
+        workingDir: /app
+        command: ["python", "-u", "robots/robot.py"]
+        args: ["robot-3", "3"]
+        env:
+        - name: PYTHONPATH
+          value: "/app"
+        - name: INVENTORY_GRPC_ADDR
+#          value: "172.16.2.196:30150"
+          value: "inventory-grpc-wan-primary.team3.svc.cluster.local:50051"
+        - name: INVENTORY_ZMQ_ADDR
+#          value: "tcp://172.16.2.196:31273"
+          value: "tcp://inventory-zmq-wan-primary.team3.svc.cluster.local:5555"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: robot-4
+  namespace: team3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: robot-4
+  template:
+    metadata:
+      labels:
+        app: robot-4
+    spec:
+      containers:
+      - name: robot
+        image: 192.168.1.88:5000/team3/robots:latest
+        imagePullPolicy: Always
+        workingDir: /app
+        command: ["python", "-u", "robots/robot.py"]
+        args: ["robot-4", "4"]
+        env:
+        - name: PYTHONPATH
+          value: "/app"
+        - name: INVENTORY_GRPC_ADDR
+#          value: "172.16.2.196:30150"
+          value: "inventory-grpc-wan-primary.team3.svc.cluster.local:50051"
+        - name: INVENTORY_ZMQ_ADDR
+#          value: "tcp://172.16.2.196:31273"
+          value: "tcp://inventory-zmq-wan-primary.team3.svc.cluster.local:5555"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: robot-5
+  namespace: team3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: robot-5
+  template:
+    metadata:
+      labels:
+        app: robot-5
+    spec:
+      containers:
+      - name: robot
+        image: 192.168.1.88:5000/team3/robots:latest
+        imagePullPolicy: Always
+        workingDir: /app
+        command: ["python", "-u", "robots/robot.py"]
+        args: ["robot-5", "5"]
+        env:
+        - name: PYTHONPATH
+          value: "/app"
+        - name: INVENTORY_GRPC_ADDR
+#          value: "172.16.2.196:30150"
+          value: "inventory-grpc-wan-primary.team3.svc.cluster.local:50051"
+        - name: INVENTORY_ZMQ_ADDR
+#          value: "tcp://172.16.2.196:31273"
+          value: "tcp://inventory-zmq-wan-primary.team3.svc.cluster.local:5555"

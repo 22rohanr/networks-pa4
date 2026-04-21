@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-zmq-wan-backup
+  namespace: team3
+spec:
+  ports:
+    - name: zmq-robots
+      port: 5555
+      targetPort: 5555
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: inventory-zmq-wan-backup-1
+  namespace: team3
+  labels:
+    kubernetes.io/service-name: inventory-zmq-wan-backup
+addressType: IPv4
+ports:
+  - name: zmq-robots
+    protocol: TCP
+    port: 32555
+endpoints:
+  - addresses:
+      - 172.16.6.33
